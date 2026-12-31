@@ -34,16 +34,12 @@ const FINALE_BG = [
 ].join(', ')
 
 export function Finale() {
-  const { activeScene, setMusicMode, playPop, playTick, playFanfare, recipient } = useExperience()
+  const { playPop, playTick, playFanfare, recipient } = useExperience()
   const [phase, setPhase] = useState<Phase>('idle')
   const [count, setCount] = useState(COUNT_FROM)
   const fireworks = useRef<FireworksHandle>(null)
   const lastPop = useRef(0)
   const name = recipient.trim()
-
-  useEffect(() => {
-    setMusicMode(phase !== 'idle' && activeScene === 'finale' ? 'party' : 'ambient')
-  }, [phase, activeScene, setMusicMode])
 
   useEffect(() => {
     if (phase !== 'counting') return

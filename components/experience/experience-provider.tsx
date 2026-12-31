@@ -1,3 +1,4 @@
+
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
@@ -38,6 +39,16 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
     setSender((params.get('from') ?? '').slice(0, 40))
   }, [])
 
+  // Select the correct music whenever the active room changes.
+  useEffect(() => {
+    const mode: MusicMode =
+      activeScene === 'finale' || activeScene === 'gift'
+        ? 'party'
+        : 'ambient'
+
+    getAudioEngine().setMode(mode)
+  }, [activeScene])
+
   const enter = useCallback(() => {
     setEntered(true)
     const audio = getAudioEngine()
@@ -48,9 +59,14 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
 
   const toggleMusic = useCallback(() => {
     const audio = getAudioEngine()
+
     setMusicOn((on) => {
       const next = !on
-      if (next) audio.start()
+
+      if (next) {
+        audio.start()
+      }
+
       audio.setMuted(!next)
       return next
     })
@@ -83,14 +99,35 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
       sender,
       setSender,
     }),
-    [entered, enter, musicOn, toggleMusic, setMusicMode, activeScene, playPop, playChime, playTick, playFanfare, recipient, sender],
+    [
+      entered,
+      enter,
+      musicOn,
+      toggleMusic,
+      setMusicMode,
+      activeScene,
+      playPop,
+      playChime,
+      playTick,
+      playFanfare,
+      recipient,
+      sender,
+    ],
   )
 
-  return <ExperienceContext.Provider value={value}>{children}</ExperienceContext.Provider>
+  return (
+    <ExperienceContext.Provider value={value}>
+      {children}
+    </ExperienceContext.Provider>
+  )
 }
 
 export function useExperience() {
   const ctx = useContext(ExperienceContext)
-  if (!ctx) throw new Error('useExperience must be used inside ExperienceProvider')
+
+  if (!ctx) {
+    throw new Error('useExperience must be used inside ExperienceProvider')
+  }
+
   return ctx
 }
